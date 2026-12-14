@@ -15,6 +15,7 @@
             <option value="$PROJECT_DIR$/demo_scaffold" />
             <option value="$PROJECT_DIR$/formulario" />
             <option value="$PROJECT_DIR$/listatareas" />
+            <option value="$PROJECT_DIR$/navegacion" />
           </set>
         </option>
       </GradleProjectSettings>
