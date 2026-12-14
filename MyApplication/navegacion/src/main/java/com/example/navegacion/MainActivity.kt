@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
 import com.example.navegacion.ui.theme.MyApplicationTheme
 
 class MainActivity : ComponentActivity() {
@@ -40,10 +41,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+data object Inicio : NavKey
+data class Mensaje(val texto: String) : NavKey
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PantallaInicio() {
-    var nombre by remember { mutableStateOf("") }
+private fun PantallaInicio(onVerTexto: (String) -> Unit) {
+    var mensaje by remember { mutableStateOf("") }
 
     MyApplicationTheme {
         Scaffold(
@@ -68,12 +72,12 @@ private fun PantallaInicio() {
             ) {
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth(),
-                    value = nombre,
-                    onValueChange = { nombre = it },
+                    value = mensaje,
+                    onValueChange = { mensaje = it },
                     placeholder = { Text("Escribe un mensaje") }
                 )
 
-                Button(onClick = {}) { Text("Ver mi texto") }
+                Button(onClick = { onVerTexto(mensaje) }) { Text("Ver mi texto") }
             }
         }
     }
@@ -81,7 +85,11 @@ private fun PantallaInicio() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PantallaMensaje() {
+private fun PantallaMensaje(
+    mensaje: String,
+    onVolver: () -> Unit,
+    onAcerca: () -> Unit
+) {
     MyApplicationTheme {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
@@ -110,9 +118,9 @@ private fun PantallaMensaje() {
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Has escrito: ...")
-                Button(onClick = {}) { Text("Atrás") }
-                Button(onClick = {}) { Text("Acerca de") }
+                Text("Has escrito: $mensaje")
+                Button(onClick = onVolver) { Text("Atrás") }
+                Button(onClick = onAcerca) { Text("Acerca de") }
             }
         }
     }
@@ -158,13 +166,13 @@ private fun PantallaAcerca() {
 @Preview(showSystemUi = true)
 @Composable
 private fun PantallaInicioPreview() {
-    PantallaInicio()
+    PantallaInicio(onVerTexto = {})
 }
 
 @Preview(showSystemUi = true)
 @Composable
 private fun PantallaMensajePreview() {
-    PantallaMensaje()
+    PantallaMensaje(mensaje = "Mi mensaje", onVolver = {}, onAcerca = {})
 }
 
 @Preview(showSystemUi = true)
