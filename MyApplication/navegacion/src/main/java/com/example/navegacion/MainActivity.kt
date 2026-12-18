@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -29,58 +30,99 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import com.example.navegacion.ui.theme.MyApplicationTheme
+import kotlinx.serialization.Serializable
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-
+            AppNavegacion()
         }
     }
 }
 
+@Serializable
 data object Inicio : NavKey
+
+@Serializable
 data class Mensaje(val texto: String) : NavKey
+
+// Coordinador de navegación
+@Composable
+fun AppNavegacion() {
+    val pilaPantallas = rememberNavBackStack(Inicio)
+
+    fun volver() {
+        if (pilaPantallas.size > 1) {
+            pilaPantallas.removeLastOrNull()
+        }
+    }
+
+    MyApplicationTheme() {
+        NavDisplay(
+            backStack = pilaPantallas,
+            onBack = { volver() },
+            entryProvider = entryProvider {
+                entry<Inicio> {
+                    PantallaInicio(onVerTexto = { texto ->
+                        pilaPantallas.add(Mensaje(texto))
+                    })
+                }
+                entry<Mensaje> { elementoPila ->
+                    PantallaMensaje(
+                        mensaje = elementoPila.texto,
+                        onVolver = {
+                            volver()
+                        },
+                        onAcerca = { }
+                    )
+                }
+            }
+        )
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PantallaInicio(onVerTexto: (String) -> Unit) {
     var mensaje by remember { mutableStateOf("") }
 
-    MyApplicationTheme {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            topBar = {
-                TopAppBar(
-                    modifier = Modifier.background(MaterialTheme.colorScheme.primary),
-                    title = { Text("Navegación de Alejandro") },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                modifier = Modifier.background(MaterialTheme.colorScheme.primary),
+                title = { Text("Navegación de Alejandro") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
-            }
-        ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = mensaje,
-                    onValueChange = { mensaje = it },
-                    placeholder = { Text("Escribe un mensaje") }
-                )
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = mensaje,
+                onValueChange = { mensaje = it },
+                placeholder = { Text("Escribe un mensaje") }
+            )
 
-                Button(onClick = { onVerTexto(mensaje) }) { Text("Ver mi texto") }
-            }
+            Button(onClick = { onVerTexto(mensaje) }) { Text("Ver mi texto") }
         }
     }
+
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,38 +132,37 @@ private fun PantallaMensaje(
     onVolver: () -> Unit,
     onAcerca: () -> Unit
 ) {
-    MyApplicationTheme {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            topBar = {
-                TopAppBar(
-                    title = { Text("Tu mensaje") },
-                    navigationIcon = {
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text("Tu mensaje") },
+                navigationIcon = {
+                    IconButton(onClick = onVolver) {
                         Icon(
-                            modifier = Modifier.padding(8.dp),
                             painter = painterResource(R.drawable.ic_round_arrow_back),
                             contentDescription = "Volver atrás"
                         )
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
-            }
-        ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text("Has escrito: $mensaje")
-                Button(onClick = onVolver) { Text("Atrás") }
-                Button(onClick = onAcerca) { Text("Acerca de") }
-            }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Has escrito: $mensaje")
+            Button(onClick = onAcerca) { Text("Acerca de") }
+            Button(onClick = onVolver) { Text("Atrás") }
         }
     }
 }
@@ -129,36 +170,34 @@ private fun PantallaMensaje(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PantallaAcerca() {
-    MyApplicationTheme {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            topBar = {
-                TopAppBar(
-                    title = { Text("Acerca de Alejandro") },
-                    navigationIcon = {
-                        Icon(
-                            modifier = Modifier.padding(8.dp),
-                            painter = painterResource(R.drawable.ic_round_arrow_back),
-                            contentDescription = "Volver atrás"
-                        )
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text("Acerca de Alejandro") },
+                navigationIcon = {
+                    Icon(
+                        modifier = Modifier.padding(8.dp),
+                        painter = painterResource(R.drawable.ic_round_arrow_back),
+                        contentDescription = "Volver atrás"
                     )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
-            }
-        ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(onClick = {}) { Text("Atrás") }
-            }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(onClick = {}) { Text("Atrás") }
         }
     }
 }
@@ -166,17 +205,25 @@ private fun PantallaAcerca() {
 @Preview(showSystemUi = true)
 @Composable
 private fun PantallaInicioPreview() {
-    PantallaInicio(onVerTexto = {})
+    MyApplicationTheme() {
+        PantallaInicio(onVerTexto = {})
+    }
+
 }
 
 @Preview(showSystemUi = true)
 @Composable
 private fun PantallaMensajePreview() {
-    PantallaMensaje(mensaje = "Mi mensaje", onVolver = {}, onAcerca = {})
+    MyApplicationTheme() {
+        PantallaMensaje(mensaje = "Mi mensaje", onVolver = {}, onAcerca = {})
+    }
+
 }
 
 @Preview(showSystemUi = true)
 @Composable
 private fun PantallaAcercaPreview() {
-    PantallaAcerca()
+    MyApplicationTheme() {
+        PantallaAcerca()
+    }
 }
