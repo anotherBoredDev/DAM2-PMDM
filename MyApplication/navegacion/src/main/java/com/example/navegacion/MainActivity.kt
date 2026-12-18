@@ -52,6 +52,9 @@ data object Inicio : NavKey
 @Serializable
 data class Mensaje(val texto: String) : NavKey
 
+@Serializable
+data object AcercaDe : NavKey
+
 // Coordinador de navegación
 @Composable
 fun AppNavegacion() {
@@ -69,9 +72,11 @@ fun AppNavegacion() {
             onBack = { volver() },
             entryProvider = entryProvider {
                 entry<Inicio> {
-                    PantallaInicio(onVerTexto = { texto ->
-                        pilaPantallas.add(Mensaje(texto))
-                    })
+                    PantallaInicio(
+                        onVerTexto = { texto ->
+                            pilaPantallas.add(Mensaje(texto))
+                        }
+                    )
                 }
                 entry<Mensaje> { elementoPila ->
                     PantallaMensaje(
@@ -79,7 +84,16 @@ fun AppNavegacion() {
                         onVolver = {
                             volver()
                         },
-                        onAcerca = { }
+                        onAcerca = {
+                            pilaPantallas.add(AcercaDe)
+                        }
+                    )
+                }
+                entry<AcercaDe> {
+                    PantallaAcerca(
+                        onVolver = {
+                            volver()
+                        }
                     )
                 }
             }
@@ -169,18 +183,19 @@ private fun PantallaMensaje(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PantallaAcerca() {
+private fun PantallaAcerca(onVolver: () -> Unit) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
                 title = { Text("Acerca de Alejandro") },
                 navigationIcon = {
-                    Icon(
-                        modifier = Modifier.padding(8.dp),
-                        painter = painterResource(R.drawable.ic_round_arrow_back),
-                        contentDescription = "Volver atrás"
-                    )
+                    IconButton(onClick = onVolver) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_round_arrow_back),
+                            contentDescription = "Volver atrás"
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -197,7 +212,7 @@ private fun PantallaAcerca() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Button(onClick = {}) { Text("Atrás") }
+            Button(onClick = onVolver) { Text("Atrás") }
         }
     }
 }
@@ -224,6 +239,6 @@ private fun PantallaMensajePreview() {
 @Composable
 private fun PantallaAcercaPreview() {
     MyApplicationTheme() {
-        PantallaAcerca()
+        PantallaAcerca(onVolver = {})
     }
 }
